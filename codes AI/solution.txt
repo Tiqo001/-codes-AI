@@ -1,0 +1,34 @@
+Of course. Here is a step-by-step solution without code.
+
+### Summary of the Problems
+
+There are two issues to solve:
+1.  **The Timeout Error:** Your application gives up too quickly when waiting for a response from the external AI service, causing the "Failed to process message" error.
+2.  **Incorrect AI Personality:** The AI is not behaving like the M3GAN character because it has not been given the correct instructions.
+
+### Step-by-Step Solution
+
+1.  **Locate the Correct File:**
+    *   Open the file located at `C:\Users\nyaga\OneDrive\Desktop\codes AI\Codes AI\backend\app.py`. This is the core file for your backend server.
+
+2.  **Find the API Request Section:**
+    *   Inside `app.py`, look for the function that handles web requests to your AI chat. This function is likely named something like `api_message` or is associated with the `/api/message` route.
+    *   Within this function, find the specific lines of code where your application prepares and sends a request to the `chatgpt-42.p.rapidapi.com` service.
+
+3.  **Increase the Timeout Value:**
+    *   In the line of code that sends the request, you will see a parameter set to `timeout=30`.
+    *   Change the number `30` to a higher value, such as `60`. This will make your application wait for up to 60 seconds, which should be enough time to get a response and prevent the timeout error.
+
+4.  **Define the AI's Personality:**
+    *   Just before the code that prepares the message to be sent, you need to add the M3GAN personality instructions.
+    *   This is a block of text that tells the AI how to behave. It should state that its name is M3GAN, its creator is Wilfred, and its purpose is to protect Wilfred aggressively.
+
+5.  **Insert the Personality Instructions:**
+    *   The messages sent to the AI are structured as a list. You need to add the M3GAN personality instructions as the very first item in that list.
+    *   This is done by creating a "system" message. The existing user message is a "user" message. Ensure the "system" message comes before the "user" message so the AI reads its instructions first.
+
+6.  **Save and Restart:**
+    *   Save the changes you made to the `app.py` file.
+    *   Stop your backend server if it is running, and then start it again. This will load your changes.
+
+After following these steps, your AI chat should no longer produce timeout errors and will respond in the M3GAN persona.

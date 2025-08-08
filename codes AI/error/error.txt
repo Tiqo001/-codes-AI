@@ -1,0 +1,4 @@
+INFO:werkzeug:127.0.0.1 - - [08/Aug/2025 13:53:32] "OPTIONS /api/message HTTP/1.1" 200 -
+ERROR:__main__:RapidAPI request failed: HTTPSConnectionPool(host='chatgpt-42.p.rapidapi.com', port=443): Max retries exceeded with url: /conversationgpt4 (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x0000015CE605ACE0>: Failed to resolve 'chatgpt-42.p.rapidapi.com' ([Errno 11002] getaddrinfo failed)"))
+ERROR:__main__:Error processing message: HTTPSConnectionPool(host='chatgpt-42.p.rapidapi.com', port=443): Max retries exceeded with url: /conversationgpt4 (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x0000015CE605ACE0>: Failed to resolve 'chatgpt-42.p.rapidapi.com' ([Errno 11002] getaddrinfo failed)"))
+INFO:werkzeug:127.0.0.1 - - [08/Aug/2025 13:53:42] "POST /api/message HTTP/1.1" 500 -

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Generator and Chat</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 2em;
+        }
+        #prompt {
+            width: 100%;
+            height: 100px;
+        }
+        #code {
+            background-color: #f4f4f4;
+            padding: 1em;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+        }
+        #chat-container {
+            margin-top: 2em;
+            border: 1px solid #ccc;
+            padding: 1em;
+        }
+        #chat-box {
+            height: 200px;
+            overflow-y: scroll;
+            border: 1px solid #eee;
+            padding: 1em;
+            margin-bottom: 1em;
+        }
+        #chat-input {
+            width: 80%;
+        }
+    </style>
+</head>
+<body>
+    <h1>Code Generator</h1>
+    <textarea id="prompt" placeholder="Enter your prompt here..."></textarea>
+    <button id="generate-btn" onclick="generateCode()">Generate Code</button>
+    <h2>Generated Code:</h2>
+    <pre id="code"></pre>
+
+    <div id="chat-container">
+        <h2>Chat</h2>
+        <div id="chat-box"></div>
+        <input type="text" id="chat-input" placeholder="Type your message...">
+        <button id="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+         // Helper function to safely append messages to the DOM and prevent XSS
+        function appendMessage(sender, text) {
+            const chatBox = document.getElementById('chat-box');
+            const messageDiv = document.createElement('div');
+            
+            const senderStrong = document.createElement('strong');
+            senderStrong.textContent = `${sender}: `;
+            messageDiv.appendChild(senderStrong);
+
+            // Using createTextNode or textContent ensures the text is treated as plain text, not HTML
+            const messageText = document.createTextNode(text);
+            messageDiv.appendChild(messageText);
+
+            chatBox.appendChild(messageDiv);
+            // Auto-scroll to the latest message
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function generateCode() {
+            const prompt = document.getElementById('prompt').value;
+            const codeElement = document.getElementById('code');
+            const generateBtn = document.getElementById('generate-btn');
+
+            codeElement.textContent = 'Generating...'; // Provide immediate feedback
+            generateBtn.disabled = true;
+
+            try {
+                const response = await fetch('/generate-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt })
+                });
+
+                if (!response.ok) {
+                    let errorMessage = `HTTP error! Status: ${response.status}`;
+                    try {
+                        // Try to parse a JSON error response from the server
+                        const errorData = await response.json();
+                        errorMessage = errorData.error || JSON.stringify(errorData);
+                    } catch (e) {
+                        // The error response was not valid JSON, use the status text
+                        errorMessage = response.statusText || errorMessage;
+                    }
+                    codeElement.textContent = `Error: ${errorMessage}`;
+                    return;
+                }
+
+                const data = await response.json();
+                codeElement.textContent = data.code;
+            } catch (error) {
+                // This catches network errors or other unexpected issues
+                codeElement.textContent = `Error: ${error.message}`;
+            } finally {
+                generateBtn.disabled = false;
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+            const message = input.value;
+
+            if (message.trim() === '') return;
+
+            appendMessage('You', message);
+            input.value = ''; // Clear input immediately for better UX
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/message', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+
+                if (!response.ok) {
+                    let errorMessage = `HTTP error! Status: ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        errorMessage = errorData.error || JSON.stringify(errorData);
+                    } catch (e) {
+                        errorMessage = response.statusText || errorMessage;
+                    }
+                    appendMessage('Bot', `Error: ${errorMessage}`);
+                    return;
+                }
+
+                const data = await response.json();
+                appendMessage('Bot', data.reply);
+            } catch (error) {
+                appendMessage('Bot', `Error: ${error.message}`);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

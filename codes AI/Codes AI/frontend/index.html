@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-container">
+        <div id="generator-container" class="panel">
+            <h1>Code Generator</h1>
+            <textarea id="prompt-input" placeholder="Enter your code generation prompt..."></textarea>
+            <button id="generate-btn">Generate Code</button>
+            <h2>Generated Code:</h2>
+            <pre id="code-output"><code></code></pre>
+        </div>
+        <div id="chat-container" class="panel">
+            <h1>AI Chat</h1>
+            <div id="chat-output"></div>
+            <form id="chat-form">
+                <input id="message-input" type="text" placeholder="Type your message or use the mic..." autocomplete="off" />
+                <button type="submit">Send</button>
+                <button type="button" id="mic-button">🎤</button>
+            </form>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script src="speech.js"></script>
+</body>
+</html>
